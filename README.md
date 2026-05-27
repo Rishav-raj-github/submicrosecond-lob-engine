@@ -54,6 +54,14 @@ Where:
 *   $P_t^b$ and $P_t^a$ represent the best bid and best ask prices.
 *   $V_t^b$ and $V_t^a$ represent the volume at the best bid and ask.
 
+### High-Frequency Micro-Price Arbitrage Strategy
+Our HFT simulator backtests a high-frequency execution strategy targeting micro-price divergences:
+*   **Arbitrage Deviation ($\Delta_t$)**: Calculates $\Delta_t = MicroPrice_t - MidPrice_t$.
+*   **Entry Signals**:
+    *   **Buy (Long)** if $\Delta_t > \theta$ (indicating strong buying pressure, expecting mid-price to rise).
+    *   **Sell (Short)** if $\Delta_t < -\theta$ (indicating strong selling pressure, expecting mid-price to fall).
+*   **Friction & Slippage modeling**: Simulates a net transaction fee in basis points (bps) and slippage across transactions to account for realistic market execution drag.
+
 ---
 
 ## 3. Directory Layout & Components
@@ -70,7 +78,8 @@ submicrosecond-lob-engine/
 │   ├── OrderBook.cpp                   # Matching and Level reconstruction mechanics
 │   └── main.cpp                        # Benchmarking producer-consumer main thread loop
 ├── notebooks/
-│   └── lob_reconstruction_pipeline.py   # Jupyter Python script modeling OBI & Micro-prices
+│   ├── lob_reconstruction_pipeline.py   # Jupyter Python script modeling OBI & Micro-prices
+│   └── lob_backtesting_simulator.py     # Jupyter Python script simulating high-frequency PnL
 └── dashboard/
     ├── index.html                      # Glassmorphic quantitative visualization grid
     ├── styles.css                      # Custom obsidian styling, glowing neon bars
@@ -107,15 +116,18 @@ No framework installs are required. The premium visualizer is designed in clean 
 3. Drag the **Stream Frequency** slider to scale stream frequency from $10$ to $1000$ packets per second.
 4. Observe the real-time cumulative depth curves, SOR slippage, and latency metrics!
 
-### Running the Python Quantitative Notebook
-The pipeline modeling is written in professional `# %%` cell blocks, runnable in VSCode Jupyter or standard Jupyter environments:
+### Running the Python Quantitative Notebooks
+The pipeline modeling and backtester are written in professional `# %%` cell blocks, runnable in VSCode Jupyter or standard Jupyter environments:
 
 ```bash
 # Install dependencies
 pip install numpy pandas matplotlib
 
-# Run the reconstruction analytics pipeline
+# Run the LOB reconstruction analytics pipeline
 python notebooks/lob_reconstruction_pipeline.py
+
+# Run the high-frequency micro-price backtest simulator
+python notebooks/lob_backtesting_simulator.py
 ```
 
 ---
