@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sub-Microsecond LOB Reconstruction & Execution Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Glowing Accent Bar -->
+    <div class="top-accent-bar"></div>
+
+    <div class="app-container">
+        <!-- Main Navbar -->
+        <header class="app-header">
+            <div class="logo-container">
+                <span class="logo-icon">🪐</span>
+                <div class="logo-text">
+                    <h1>LOBEngine</h1>
+                    <span class="logo-subtitle">Limit Order Book Reconstruction & Execution Engine</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="badge badge-emerald">Engine Online</span>
+                <button id="playback-btn" class="primary-btn" aria-label="Start Playback">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Start Stream
+                </button>
+                <button id="reset-btn" class="secondary-btn" aria-label="Reset Data">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Viewport Layout -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Engine Metrics & Playback Parameters -->
+            <aside class="metrics-sidebar">
+                <!-- Statistics Card -->
+                <div class="sidebar-card">
+                    <div class="sidebar-card-header">
+                        <h2>Performance Statistics</h2>
+                    </div>
+                    <div class="stats-metric-row">
+                        <div class="metric-card">
+                            <span class="metric-label">Avg LOB Latency</span>
+                            <span class="metric-val text-glow-indigo" id="stat-latency">-- ns</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Ticks Processed</span>
+                            <span class="metric-val" id="stat-ticks">--</span>
+                        </div>
+                    </div>
+                    <div class="stats-metric-row">
+                        <div class="metric-card">
+                            <span class="metric-label">Bid-Ask Spread</span>
+                            <span class="metric-val text-glow-emerald" id="stat-spread">-- pts</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">Queue Imbalance</span>
+                            <span class="metric-val" id="stat-imbalance">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playback Options Card -->
+                <div class="sidebar-card">
+                    <div class="sidebar-card-header">
+                        <h2>Stream Configuration</h2>
+                    </div>
+                    <div class="control-group">
+                        <div class="slider-header">
+                            <label for="stream-speed">Stream Frequency (Ticks/sec)</label>
+                            <span class="slider-value" id="speed-val">100</span>
+                        </div>
+                        <input type="range" id="stream-speed" min="10" max="1000" step="10" value="100">
+                    </div>
+                    <div class="control-group">
+                        <label for="book-depth-select">Visual Depth Levels</label>
+                        <select id="book-depth-select">
+                            <option value="5">5 Depth Levels</option>
+                            <option value="10" selected>10 Depth Levels</option>
+                            <option value="15">15 Depth Levels</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Canvas Component: Visual LOB Depth Curve -->
+                <div class="sidebar-card flex-1">
+                    <div class="sidebar-card-header">
+                        <h2>LOB Cumulative Depth Curve</h2>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="depth-canvas"></canvas>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Panel: Real-time Limit Order Book depth -->
+            <section class="lob-container glass-panel">
+                <div class="panel-header">
+                    <h2>📝 Real-Time reconstructed Limit Order Book</h2>
+                    <span class="badge badge-purple" id="book-status">Listening</span>
+                </div>
+                
+                <div class="lob-levels-grid">
+                    <!-- Bids (Buyers) Column -->
+                    <div class="lob-column bids-col">
+                        <div class="col-header">
+                            <span>BIDS (Buying Volume)</span>
+                            <span>Price</span>
+                        </div>
+                        <div class="levels-list" id="bids-list-container">
+                            <!-- Dynamic bids populated by JS -->
+                            <div class="level-row-placeholder">Awaiting high-frequency data feed ticks...</div>
+                        </div>
+                    </div>
+
+                    <!-- Asks (Sellers) Column -->
+                    <div class="lob-column asks-col">
+                        <div class="col-header">
+                            <span>Price</span>
+                            <span>ASKS (Selling Volume)</span>
+                        </div>
+                        <div class="levels-list" id="asks-list-container">
+                            <!-- Dynamic asks populated by JS -->
+                            <div class="level-row-placeholder">Awaiting high-frequency data feed ticks...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: SOR Execution Aggregator Simulator -->
+            <section class="sor-container glass-panel">
+                <div class="panel-header">
+                    <h2>📊 Smart Order Router (SOR) Execution</h2>
+                </div>
+                
+                <div class="sor-routing-grid">
+                    <!-- Exchange A Stats -->
+                    <div class="exchange-card">
+                        <span class="ex-badge badge-blue">Exchange Alpha</span>
+                        <div class="ex-metric">
+                            <span class="label">Average Slippage</span>
+                            <span class="val" id="ex-slippage-a">-- pts</span>
+                        </div>
+                        <div class="ex-metric">
+                            <span class="label">Execution Fill Rate</span>
+                            <span class="val" id="ex-fill-a">--%</span>
+                        </div>
+                        <div class="ex-metric">
+                            <span class="label">Order Book Liquidity</span>
+                            <span class="val" id="ex-liq-a">High</span>
+                        </div>
+                    </div>
+
+                    <!-- Exchange B Stats -->
+                    <div class="exchange-card">
+                        <span class="ex-badge badge-indigo">Exchange Beta (Sim)</span>
+                        <div class="ex-metric">
+                            <span class="label">Average Slippage</span>
+                            <span class="val" id="ex-slippage-b">-- pts</span>
+                        </div>
+                        <div class="ex-metric">
+                            <span class="label">Execution Fill Rate</span>
+                            <span class="val" id="ex-fill-b">--%</span>
+                        </div>
+                        <div class="ex-metric">
+                            <span class="label">Order Book Liquidity</span>
+                            <span class="val" id="ex-liq-b">Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latency Arbitrage Simulation -->
+                <div class="arbitrage-panel">
+                    <h3>⚡ Latency Arbitrage Profiler</h3>
+                    <div class="arbitrage-metrics">
+                        <div class="arb-card">
+                            <span class="label">Network Path Delay A</span>
+                            <span class="val text-glow-emerald" id="arb-path-a">-- ms</span>
+                        </div>
+                        <div class="arb-card">
+                            <span class="label">Network Path Delay B</span>
+                            <span class="val" id="arb-path-b">-- ms</span>
+                        </div>
+                    </div>
+                    <div class="arb-summary-message" id="arb-summary">
+                        SOR routing optimizations evaluate millisecond differences dynamically to minimize execution delay.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Row: High-Frequency Transaction Logs stream -->
+        <footer class="logs-container glass-panel">
+            <div class="panel-header">
+                <h2>📜 High-Frequency Execution & Ingestion Ticks</h2>
+            </div>
+            <div class="logs-feed" id="transaction-logs-feed">
+                <div class="log-row-placeholder">No active execution ticks streaming. Click "Start Stream" above to pipeline packets.</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- API Settings Config Modal -->
+    <div id="api-modal" class="modal-overlay">
+        <!-- Kept fully structured for consistent premium UX -->
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
