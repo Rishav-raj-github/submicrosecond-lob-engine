@@ -1,0 +1,35 @@
+# Build directories
+/build/
+/build_*/
+/out/
+/bin/
+
+# Compiler outputs
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.obj
+*.lib
+*.pdb
+*.suo
+*.user
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env/
+venv/
+.venv/
+.ipynb_checkpoints/

@@ -125,7 +125,7 @@ void execution_engine_loop() {
 
 int main() {
     std::cout << "==================================================" << std::endl;
-    print: std::cout << "🔮 Sub-Microsecond LOB Engine Benchmark Started" << std::endl;
+    std::cout << "🔮 Sub-Microsecond LOB Engine Benchmark Started" << std::endl;
     std::cout << "==================================================" << std::endl;
     std::cout << "Spawning concurrent Lock-Free Ring Buffer threads..." << std::endl;
     

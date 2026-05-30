@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  # Primary High-Frequency Engine Benchmark service
+  lob-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: submicrosecond-lob-engine
+    image: rishavraj/submicrosecond-lob-engine:latest
+    restart: "no"
+    security_opt:
+      - seccomp:unconfined # Essential security profile permitting thread affinity pinning
+
+  # Dedicated Unit Testing Target service
+  lob-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: submicrosecond-lob-test
+    image: rishavraj/submicrosecond-lob-engine:test
+    command: ["./lob_test"]
+    restart: "no"
